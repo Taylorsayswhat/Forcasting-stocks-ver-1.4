@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Interactive stock price dashboard with simple forecasting, trend analysis, and data sourced from Alpha Vantage."
+    />
+    <title>Stock Forecasting Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0"
+      defer
+    ></script>
+    <script src="assets/js/app.js" defer></script>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__overlay"></div>
+      <div class="hero__content container">
+        <p class="hero__eyebrow">Forecasting Stocks v1.4</p>
+        <h1>Turn raw market data into actionable insight.</h1>
+        <p class="hero__lead">
+          Explore historical price trends, view moving averages, and preview a
+          short-term forecast powered by lightweight analytics.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#dashboard">Start exploring</a>
+          <a class="btn btn--ghost" href="#learn-more">How it works</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="dashboard" class="container">
+      <section class="card card--controls">
+        <div class="card__header">
+          <h2>Explore a symbol</h2>
+          <p class="muted">
+            Data is provided by Alpha Vantage. Use your own API key for live
+            requests or try the demo key for IBM and a handful of other tickers.
+          </p>
+        </div>
+        <form id="symbol-form" class="form-grid" autocomplete="off">
+          <div class="form-field">
+            <label for="symbol-input">Ticker symbol</label>
+            <div class="input-group">
+              <input
+                id="symbol-input"
+                name="symbol"
+                type="text"
+                placeholder="e.g. AAPL"
+                value="AAPL"
+                spellcheck="false"
+                required
+              />
+              <button type="submit" class="btn btn--primary">Load data</button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="api-key-input">Alpha Vantage API key</label>
+            <input
+              id="api-key-input"
+              name="apiKey"
+              type="password"
+              placeholder="demo (default)"
+              value=""
+            />
+            <p class="muted">
+              The free demo key works for IBM. Add your own key to explore any
+              public ticker.
+            </p>
+          </div>
+        </form>
+        <div id="status-message" class="status-message status-message--info">
+          Enter a ticker symbol to load historical prices and a short-term
+          projection.
+        </div>
+      </section>
+
+      <section class="card card--chart">
+        <div class="card__header">
+          <div>
+            <h2>Price history &amp; short-term forecast</h2>
+            <p class="muted" id="chart-subtitle">Waiting for data...</p>
+          </div>
+          <div class="legend">
+            <span class="legend__item legend__item--actual">Close price</span>
+            <span class="legend__item legend__item--average"
+              >20-day moving average</span
+            >
+            <span class="legend__item legend__item--forecast">Forecast</span>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas
+            id="priceChart"
+            aria-label="Stock price line chart"
+            role="img"
+          ></canvas>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <span class="metric__label">Last close</span>
+            <span class="metric__value" id="latest-price">--</span>
+            <span class="metric__sub" id="latest-date">--</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Daily change</span>
+            <span class="metric__value" id="daily-change">--</span>
+            <span class="metric__sub" id="daily-change-pct">--</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">5-day trend</span>
+            <span class="metric__value" id="trend-summary">--</span>
+            <span class="metric__sub" id="trend-details">--</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Next session outlook</span>
+            <span class="metric__value" id="forecast-next">--</span>
+            <span class="metric__sub" id="forecast-range">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card--forecast" id="forecast">
+        <div class="card__header">
+          <h2>Projected price path</h2>
+          <p class="muted">
+            Forecasts are generated with a lightweight linear regression over
+            recent closes and are for illustration only. Always combine
+            quantitative tools with your own research.
+          </p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Projected close</th>
+              </tr>
+            </thead>
+            <tbody id="forecast-table">
+              <tr>
+                <td colspan="2">Run an analysis to view forecasted prices.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card card--info" id="learn-more">
+        <div class="card__header">
+          <h2>How the dashboard helps you stay informed</h2>
+        </div>
+        <div class="info-grid">
+          <article class="info-block">
+            <h3>Smart defaults</h3>
+            <p>
+              Get started immediately with curated defaults, then refine the
+              inputs with your own API key for complete coverage of global
+              equities.
+            </p>
+          </article>
+          <article class="info-block">
+            <h3>Actionable context</h3>
+            <p>
+              Key metrics highlight the latest close, day-over-day movement, and
+              how recent action compares to the moving average.
+            </p>
+          </article>
+          <article class="info-block">
+            <h3>Forward-looking view</h3>
+            <p>
+              A short-term projection extrapolates recent price action to frame
+              a potential range for the next few trading sessions.
+            </p>
+          </article>
+          <article class="info-block">
+            <h3>Responsive experience</h3>
+            <p>
+              The layout gracefully adapts to phones, tablets, and desktop
+              monitors so you can check in from anywhere.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span
+          >&copy; <span id="current-year"></span> Forecasting Stocks. Built for
+          educational use.</span
+        >
+        <a
+          href="https://www.alphavantage.co/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Data courtesy of Alpha Vantage</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>
